@@ -1,0 +1,33 @@
+from collections.abc import Callable, Sequence
+from typing import overload
+
+
+class RoutingOptimizer:
+    def __init__(self, cost_matrix: Sequence[Sequence[float]], config: RoutingConfig, operators_json: str, terminators_json: str) -> None: ...
+
+class RoutingResult:
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, arg0: Sequence[int], arg1: float, arg2: int, /) -> None: ...
+
+    def __repr__(self) -> str: ...
+
+    @property
+    def route(self) -> list[int]: ...
+
+    @property
+    def cost(self) -> float: ...
+
+    @property
+    def generation(self) -> int: ...
+
+class RoutingConfig:
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, population_size: int, elite_count: int, tournament_size: int, callback_interval: int, crossover_rate: float) -> None: ...
+
+def optimize(arg0: RoutingOptimizer, arg1: Callable, /) -> RoutingResult: ...
