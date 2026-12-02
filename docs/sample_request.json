@@ -1,0 +1,40 @@
+{
+    "problem": {
+        "config": {
+            "population_size": 30,
+            "elite_count": 3,
+            "callback_interval": 25
+        },
+
+        "locations": [
+            {
+                "address": "Abc Street, Easy Town, WA  12345"
+            },
+            {
+                "name": "Ma's House",
+                "address": "Xyz Ave, Derry, ME 09865"
+            }
+        ],
+
+        "operators": {
+            "crossover": [
+                {"type": "alternating_edge","weight": 0.5},
+                {"type": "order","weight": 0.3}
+            ],
+            "mutate": [
+                {"type": "insert","weight": 1.0},
+                {"type": "swap","weight": 1.0}
+            ]
+        },
+
+        "termination_policy": {
+            "max_generations": 1000,
+            "condition": {
+                "type": "fitness_threshold",
+                "threshold": 50.0
+            }
+        },
+
+        "cost_metric": "duration"
+    }
+}
