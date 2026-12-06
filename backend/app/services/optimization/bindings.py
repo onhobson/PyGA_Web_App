@@ -3,11 +3,22 @@ from py_ga import RoutingConfig, RoutingOptimizer, RoutingResult, optimize
 
 from collections.abc import Callable
 
-# Converts Pydantic models into objects defined with nanobind; calls ga_cpp through nanobind
+
 def _optimize(
     problem:     OptimizationProblem,
     callback:    Callable[[list[int], float, int], None]
 ) -> RoutingResult:
+    '''
+    Optimizes a routing problem using a genetic algorithm.   
+    Calls the C++ genetic algorithm library, ga_cpp, through nanobind. The optimization is performed in a separate thread to avoid blocking the event loop.
+
+    Args:
+        problem (OptimizationProblem): The optimization problem to solve.
+        callback (Callable[[list[int], float, int], None]): A callback function to be called during optimization.
+    Returns:
+        RoutingResult: The result of the optimization.
+    '''
+
     assert problem.cost_matrix
     
     config = problem.config

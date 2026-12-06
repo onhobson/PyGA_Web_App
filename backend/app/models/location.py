@@ -6,14 +6,6 @@ class Coordinates(BaseModel):
     lat: float = Field(ge=-90, le=90)
 
 
-# class Address(BaseModel):
-#     address_line_1: str
-#     address_line_2: str
-#     city:           str
-#     state:          str
-#     postal_code:    str
-
-
 # Represents one stop on a route. 
 class Location(BaseModel):
     name:         str | None         = Field(default=None, min_length=1)

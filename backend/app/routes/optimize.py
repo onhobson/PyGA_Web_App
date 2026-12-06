@@ -4,18 +4,27 @@ from app.services.optimization import Job, parse_addresses
 
 from fastapi import APIRouter, Body, Header
 from fastapi.sse import ServerSentEvent, EventSourceResponse
-from typing import Annotated, AsyncIterable
+from typing import Annotated, Any, AsyncIterable
 
 
 router = APIRouter(prefix="/api/optimize", tags=["optimization"])
 
 
-# POST problem info in JSON body. Creates a Job instance and schedules for execution. Returns Job id and stream url
 @router.post("/")
 async def create_job(
     job_manager: JobManagerDep,
     problem:     OptimizationProblem = Body(embed=True),
-):
+) -> dict[str, Any]:
+    '''
+    Creates a Job from given problem
+    Creates task for job and schedules for execution.
+
+    Args:
+        job_manager (JobManagerDep): Dependency injection for JobManager
+        problem (OptimizationProblem): Body data; Optimization problem data
+    Returns:
+        dict: Job info including job_id, locations, status, and events_url for streaming
+    '''
     await parse_addresses(problem)
     job = job_manager.create()
     job_manager.queue(job, problem)
@@ -48,6 +57,16 @@ async def stream_job(
     job: JobDep,
     last_event_id: Annotated[int, Header(alias="Last-Event-Id", ge=0)] = 0
 ) -> AsyncIterable[ServerSentEvent]:
+    '''
+    Subscribes to SSE streaming. SSE sends Job data snapshots at regular intervals. Uses Last-Event-Id header for reconnecting.
+
+    Args:
+        job_id (str): Query param; Job ID to stream
+        job (JobDep): Dependency injection for Job
+        last_event_id (int): Header param; Last Event ID received by the client
+    Returns:
+        AsyncIterable[ServerSentEvent]: Async generator yielding ServerSentEvent objects for streaming
+    '''
     async for event in job.stream(last_event_id):
         yield ServerSentEvent(
             id=str(event["id"]),

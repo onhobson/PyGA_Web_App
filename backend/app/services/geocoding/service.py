@@ -5,8 +5,8 @@ import httpx2
 import os
 
 
-# Facilitates connection with external service
 class GeocodingService:
+    '''Facilitates connection to external geocoding API. Performs asynchronous address geocoding.'''
     def __init__(self, client: httpx2.AsyncClient) -> None:
         self.client  = client
         self.base_url = os.getenv("NOMINATIM_BASE_URL")
@@ -14,6 +14,18 @@ class GeocodingService:
 
     # Adds Coordinate to Location if location does not already contain a Coordinate
     async def geocode(self, location: Location) -> None:
+        '''
+        Geocodes a Location's address. Updates Location with geocoded coordinates.
+
+        Args:
+            location (Location): Location instance to be geocoded. Must contain an address.
+        Returns:
+            None. Updates Location in place.
+        Raises:
+            InvalidAddressError: If the address is not recognized by the geocoding service.
+            ServiceError: If the geocoding service fails or returns an unexpected response.
+        '''
+        
         if location.coordinates is not None:
             return
         

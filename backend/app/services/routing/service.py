@@ -9,20 +9,30 @@ from pydantic import ValidationError
 from typing import Literal
 
 
-# Facilitate connection to external routing API. Performs cost matrix creation (duration/distance) and creating a GeoJSON route from coordinates
 class RoutingService:
+    '''Facilitates connection to external routing API. Performs cost matrix creation (duration/distance) and creating a GeoJSON route from coordinates'''
     def __init__(self, client: httpx2.AsyncClient) -> None:
         self.client   = client
         self.base_url = os.getenv("OSRM_BASE_URL")
 
 
-    # Calls API to get a matrix of either distance or duration (travel time) between every coord in supplied list.
-    # cost_metric decides between either distance or duration calculations
     async def get_cost_matrix(
         self, 
         coordinates: list[Coordinates], 
         cost_metric: Literal["distance", "duration"]
     ) -> list[list[float]]:
+        '''
+        Calls external API to get a cost matrix of either distance or duration (travel time) between every coordinate in the supplied list.
+
+        Args:
+            coordinates (list[Coordinates]): List of Coordinates to calculate cost matrix for   
+            cost_metric (Literal["distance", "duration"]): Cost metric to use for matrix calculation. Either "distance" or "duration".
+        Returns:
+            list[list[float]]: A square matrix of costs between each pair of coordinates.
+        Raises:
+            ServiceError: If the external service fails or returns an unexpected response.
+        '''
+
         if self.base_url is None:
             raise ServiceError(
                 message="OSRM_BASE_URL env variable was not found",
@@ -66,11 +76,21 @@ class RoutingService:
         return costs
 
 
-    # Calls API with a coord list representing a route. Returns GeoJSON representing detailed route waypoints
     async def route(
         self, 
         coordinates: list[Coordinates]
     ) -> GeoJSONObject:
+        '''
+        Calls external API to get a GeoJSON route between the supplied coordinates.
+
+        Args:
+            coordinates (list[Coordinates]): List of Coordinates to create a route for
+        Returns:
+            GeoJSONObject: A GeoJSON object representing the route between the coordinates. 
+        Raises:
+            ServiceError: If the external service fails or returns an unexpected response.
+        '''
+
         # Create coord str in format for API call
         coord_path = self._make_coord_path(coordinates)
 
@@ -103,6 +123,16 @@ class RoutingService:
         self, 
         coordinates: list[Coordinates]
     ) -> str:
+        '''
+        Creates a coordinate path string in the format required by the OSRM API.
+
+        Args:
+            coordinates (list[Coordinates]): List of Coordinates to create a path for.
+
+        Returns:
+            str: A semicolon-separated string of coordinate pairs.
+        '''
+        
         if len(coordinates) <= 1:
             raise ServiceError(
                 message="At least 2 coordinates are required to create a cost matrix",
@@ -118,6 +148,18 @@ class RoutingService:
         url:    str,
         params: dict
     ):
+        '''
+        Makes a GET request to the external API.
+
+        Args:
+            url (str): The API endpoint URL.
+            params (dict): Query parameters for the request.
+        Returns:
+            dict: The JSON response from the API.
+        Raises:
+            ServiceError: If the request fails or the response is invalid.
+        '''
+        
         try:
             response = await self.client.get(url, params=params)
             response.raise_for_status()
