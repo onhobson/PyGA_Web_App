@@ -41,7 +41,7 @@ class TerminationCondition(BaseModel):
         if missing:
             raise ValueError(f"{self.type} requires: {', '.join(sorted(missing))}")
 
-        # Ensure that fields that the TerminatioCondition type does NOT use are not entered
+        # Ensure that fields that the TerminationCondition type does NOT use are not entered
         unused = [
             field for field, value in field_values.items()
             if field not in required and value is not None

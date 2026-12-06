@@ -8,11 +8,24 @@
 
         "locations": [
             {
-                "address": "Abc Street, Easy Town, WA  12345"
+                "name": "Detroit Institute of Arts",
+                "address": "5200 woodward ave, detroit, mi 48202"
             },
             {
-                "name": "Ma's House",
-                "address": "Xyz Ave, Derry, ME 09865"
+                "name": "Pewabic Pottery",
+                "address": "10125 e jefferson ave, detroit, mi 48214"
+            },
+            {
+                "name": "Historic Fort Wayne",
+                "address": "6325 w jefferson ave, detroit, mi 48209"
+            },
+            {
+                "name": "MGM Grand",
+                "address": "1777 3rd Ave, detroit, mi 48226"
+            },
+            {
+                "name": "Bel Air Luxury Cinema",
+                "address": "10100 8 mile rd, detroit, mi 48234"
             }
         ],
 
@@ -29,10 +42,7 @@
 
         "termination_policy": {
             "max_generations": 1000,
-            "condition": {
-                "type": "fitness_threshold",
-                "threshold": 50.0
-            }
+            "condition": {"type":"none"}
         },
 
         "cost_metric": "duration"

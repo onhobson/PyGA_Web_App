@@ -1,0 +1,15 @@
+{
+  "type": "Feature",
+  "properties": {},
+
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [-83.3771, 42.4853],
+      [-83.3680, 42.4910],
+      [-83.3552, 42.4985]
+    ]
+  }
+
+  
+}
