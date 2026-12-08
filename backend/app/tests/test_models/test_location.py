@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.models.location import Coordinates, Location
+from app.models.location import Coordinates, LocationDraft, Location
 
 
 @pytest.mark.parametrize(
@@ -45,37 +45,20 @@ def test_coordinates_requires_both_values(values):
         Coordinates(**values)
 
 
-def test_location_accepts_address_and_optional_name():
-    location = Location(name="Home", address="123 Main St, Detroit, MI")
+def test_location_draft_accepts_address_and_name_without_coordinates():
+    location = LocationDraft(name="Home", address="123 Main St, Detroit, MI")
 
     assert location.name == "Home"
     assert location.address == "123 Main St, Detroit, MI"
     assert location.coordinates is None
 
 
-def test_location_accepts_coordinates_without_name():
-    location = Location(coordinates={"lng": -83.02, "lat": 42.33}) # type: ignore
+def test_location_accepts_address_and_name_with_coordinates():
+    location = LocationDraft(name="Home", address="123 Main St, Detroit, MI", coordinates={"lng": -83.02, "lat": 42.33}) # type: ignore
 
-    assert location.name is None
-    assert location.address is None
+    assert location.name == "Home"
+    assert location.address == "123 Main St, Detroit, MI"
     assert location.coordinates == Coordinates(lng=-83.02, lat=42.33)
-
-
-@pytest.mark.parametrize(
-    "values",
-    [
-        {},
-        {"name": "Home"},
-    ],
-)
-def test_location_requires_exactly_one_location_source(values):
-    with pytest.raises(ValidationError, match="Provide exactly one of address or coordinates"):
-        Location(**values)
-
-
-def test_location_rejects_both_location_sources():
-    with pytest.raises(ValidationError, match="Provide exactly one of address or coordinates"):
-        Location(address="123 Main St", coordinates={"lng": 0, "lat": 0}) # type: ignore
 
 
 @pytest.mark.parametrize(
@@ -85,6 +68,24 @@ def test_location_rejects_both_location_sources():
         {"name": "Home", "address": ""},
     ],
 )
-def test_location_rejects_empty_name_or_address(values):
+def test_location_draft_rejects_empty_name_or_address(values):
     with pytest.raises(ValidationError):
-        Location(**values)
+        LocationDraft(**values)
+
+
+def test_location_accepts_id_and_coordinates():
+    location = Location(id=1, name="Home", address="123 Main St, Detroit, MI", coordinates={"lng": -83.02, "lat": 42.33}) # type: ignore
+
+    assert location.id == 1
+    assert location.name == "Home"
+    assert location.address == "123 Main St, Detroit, MI"
+    assert location.coordinates == Coordinates(lng=-83.02, lat=42.33)
+
+
+def test_location_rejects_missing_id():
+    with pytest.raises(ValidationError):
+        Location(name="Home", address="123 Main St, Detroit, MI", coordinates={"lng": -83.02, "lat": 42.33}) # type: ignore
+
+def test_location_rejects_missing_coordinates():
+    with pytest.raises(ValidationError):
+        Location(id=1, name="Home", address="123 Main St, Detroit, MI") # type: ignore

@@ -1,5 +1,5 @@
 from app.core.dependencies import JobManagerDep, JobDep
-from app.models.problem import OptimizationProblem
+from app.models.problem import OptimizationProblemDraft
 from app.services.optimization import Job, parse_addresses
 
 from fastapi import APIRouter, Body, Header
@@ -10,10 +10,10 @@ from typing import Annotated, Any, AsyncIterable
 router = APIRouter(prefix="/api/optimize", tags=["optimization"])
 
 
-@router.post("/")
+@router.post("/", status_code=201)
 async def create_job(
-    job_manager: JobManagerDep,
-    problem:     OptimizationProblem = Body(embed=True),
+    job_manager:   JobManagerDep,
+    problem_draft: OptimizationProblemDraft = Body(embed=True, alias="problem"),
 ) -> dict[str, Any]:
     '''
     Creates a Job from given problem
@@ -25,7 +25,7 @@ async def create_job(
     Returns:
         dict: Job info including job_id, locations, status, and events_url for streaming
     '''
-    await parse_addresses(problem)
+    problem = await parse_addresses(problem_draft)
     job = job_manager.create()
     job_manager.queue(job, problem)
 
@@ -33,7 +33,7 @@ async def create_job(
         "job": {
             "job_id": job.id,
             "locations": [
-                {"id": i, "location": loc} for i, loc in enumerate(problem.locations)
+                {**loc.model_dump()} for i, loc in enumerate(problem.locations)
             ]
         },
         "status": job.status,
@@ -50,7 +50,6 @@ async def create_job(
 # ):
     
 
-# Subscribes to SSE streaming. SSE sends Job data snapshots at regular intervals. Uses Last-Event-Id header for reconnecting
 @router.get("/stream", response_class=EventSourceResponse)
 async def stream_job(
     job_id: str,
@@ -74,3 +73,11 @@ async def stream_job(
             data=event["data"]
         )
 
+
+@router.put("/cancel")
+async def cancel_job(
+    job_id: str,
+    job: JobDep
+):
+    # TODO
+    ...

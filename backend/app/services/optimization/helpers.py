@@ -1,5 +1,6 @@
 from app.core.exceptions import InvalidAddressError, InvalidAddressErrorGroup
-from app.models.problem import OptimizationProblem
+from app.models.problem import OptimizationProblem, OptimizationProblemDraft
+from app.models.location import Location
 from app.services.geocoding import GeocodingService
 
 import asyncio
@@ -7,16 +8,15 @@ import httpx2
 
 
 async def parse_addresses(
-    problem: OptimizationProblem
-):
+    problem: OptimizationProblemDraft
+) -> OptimizationProblem:
     '''
     Geocodes all addresses in problem.locations using GeocodingService.
-    Updates problem.locations with geocoded coordinates. 
 
     Args:
         problem (OptimizationProblem): Optimization problem data
     Returns:
-        None
+        OptimizationProblem: Updated problem with geocoded coordinates
     Raises:
         InvalidAddressErrorGroup: If any addresses are invalid, raises an error group containing all invalid addresses
     '''
@@ -40,5 +40,11 @@ async def parse_addresses(
             
             raise exceptions[0]
 
-        # Freeze locations field by converting to tuple (routing relies on fixed indexes)
-        problem.locations = tuple(problem.locations)
+        locations: list[Location] = [
+            Location(**loc.model_dump(), id=i) for i, loc in enumerate(problem.locations)
+        ]
+
+        return OptimizationProblem(
+            **problem.model_dump(exclude={"locations"}),
+            locations=locations
+        )

@@ -2,7 +2,7 @@ import pytest
 import httpx2
 
 from app.core.exceptions import ServiceError
-from app.models.location import Coordinates, Location
+from app.models.location import Coordinates, LocationDraft
 from app.services.geocoding import GeocodingService
 
 
@@ -40,7 +40,7 @@ async def test_geocode_sends_address_and_sets_coordinates(monkeypatch, mock_tran
 
     async with httpx2.AsyncClient(transport=mock_transport["transport"]) as client:
         service = GeocodingService(client)
-        location = Location(address=ADDRESS)
+        location = LocationDraft(address=ADDRESS)
 
         await service.geocode(location)
     
@@ -57,7 +57,8 @@ async def test_geocode_sends_address_and_sets_coordinates(monkeypatch, mock_tran
 async def test_geocode_skips_with_existing_coordinates(mock_transport):
     async with httpx2.AsyncClient(transport=mock_transport["transport"]) as client:
         service = GeocodingService(client)
-        location = Location(
+        location = LocationDraft(
+            address="123 Main Street",
             coordinates=Coordinates(
                 lng=mock_transport["lng"], lat=mock_transport["lat"]
         ))
@@ -71,13 +72,13 @@ async def test_geocode_skips_with_existing_coordinates(mock_transport):
 
 
 @pytest.mark.asyncio
-async def test_geocode_raises_with_missing_api_key(monkeypatch, mock_transport):
+async def test_geocode_raises_with_missing_base_url(monkeypatch, mock_transport):
     monkeypatch.delenv("NOMINATIM_BASE_URL", raising=False)
 
     with pytest.raises(ServiceError) as exc:
         async with httpx2.AsyncClient(transport=mock_transport["transport"]) as client:
             service = GeocodingService(client)
-            location = Location(address="123 Main St, Detroit, MI")
+            location = LocationDraft(address="123 Main St, Detroit, MI")
 
             await service.geocode(location)
     
@@ -97,7 +98,7 @@ async def test_geocode_raises_with_external_http_status_error(monkeypatch):
     with pytest.raises(ServiceError) as exc:
         async with httpx2.AsyncClient(transport=transport) as client:
             service = GeocodingService(client)
-            location = Location(address="123 Main St, Detroit, MI")
+            location = LocationDraft(address="123 Main St, Detroit, MI")
 
             await service.geocode(location)
 
@@ -116,7 +117,7 @@ async def test_geocode_raises_with_request_error(monkeypatch):
     with pytest.raises(ServiceError) as exc:
         async with httpx2.AsyncClient(transport=transport) as client:
             service = GeocodingService(client)
-            location = Location(address="123 Main St, Detroit, MI")
+            location = LocationDraft(address="123 Main St, Detroit, MI")
 
             await service.geocode(location)
 
@@ -139,7 +140,7 @@ async def test_geocode_raises_with_invalid_json_format(monkeypatch):
     with pytest.raises(ServiceError) as exc:
         async with httpx2.AsyncClient(transport=transport) as client:
             service = GeocodingService(client)
-            location = Location(address="123 Main St, Detroit, MI")
+            location = LocationDraft(address="123 Main St, Detroit, MI")
 
             await service.geocode(location)
 
@@ -172,7 +173,7 @@ async def test_geocode_raises_with_invalid_json_data(monkeypatch, json_data, exp
     with pytest.raises(ServiceError) as exc:
         async with httpx2.AsyncClient(transport=transport) as client:
             service = GeocodingService(client)
-            location = Location(address="123 Main St, Detroit, MI")
+            location = LocationDraft(address="123 Main St, Detroit, MI")
 
             await service.geocode(location)
 

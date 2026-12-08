@@ -2,9 +2,9 @@ import pytest
 from pydantic import ValidationError
 
 from app.models.config import OptimizationConfig
-from app.models.location import Location
+from app.models.location import LocationDraft
 from app.models.operators import Operators
-from app.models.problem import OptimizationProblem
+from app.models.problem import OptimizationProblem, OptimizationProblemDraft
 from app.models.terminators import TerminationPolicy
 
 
@@ -13,20 +13,20 @@ def valid_problem_data():
     return {
         "locations": [
             {"name": "Start", "address": "123 Main St, Detroit, MI"},
-            {"name": "Finish", "coordinates": {"lng": -83.02, "lat": 42.33}},
+            {"name": "Finish", "address": "456 Other St, Detroit, MI"},
         ]
     }
 
 
-def test_optimization_problem_builds_nested_defaults(valid_problem_data):
-    problem = OptimizationProblem(**valid_problem_data)
+def test_optimization_problem_draft_builds_nested_defaults(valid_problem_data):
+    problem = OptimizationProblemDraft(**valid_problem_data)
 
     assert problem.cost_metric == "distance"
     assert problem.locations == [
-        Location(name="Start", address="123 Main St, Detroit, MI"),
-        Location(
+        LocationDraft(name="Start", address="123 Main St, Detroit, MI"),
+        LocationDraft(
             name="Finish",
-            coordinates={"lng": -83.02, "lat": 42.33}, # type: ignore
+            address="456 Other St, Detroit, MI"
         ),
     ]
     assert problem.config == OptimizationConfig()
@@ -42,7 +42,7 @@ def test_optimization_problem_builds_nested_defaults(valid_problem_data):
     ]
 
 
-def test_optimization_problem_accepts_custom_nested_values(valid_problem_data):
+def test_optimization_problem_draft_accepts_custom_nested_values(valid_problem_data):
     valid_problem_data.update(
         {
             "cost_metric": "duration",
@@ -64,7 +64,7 @@ def test_optimization_problem_accepts_custom_nested_values(valid_problem_data):
         }
     )
 
-    problem = OptimizationProblem(**valid_problem_data)
+    problem = OptimizationProblemDraft(**valid_problem_data)
 
     assert problem.cost_metric == "duration"
     assert problem.config.population_size == 20
@@ -74,10 +74,13 @@ def test_optimization_problem_accepts_custom_nested_values(valid_problem_data):
     assert problem.operators.mutate[0].type == "inversion"
 
 
-@pytest.mark.parametrize("locations", [[], [{"address": "123 Main St"}]])
+@pytest.mark.parametrize("locations", [[], [{"name": "Ma's House", "address": "123 Main St"}]])
 def test_optimization_problem_requires_at_least_two_locations(locations):
     with pytest.raises(ValidationError):
         OptimizationProblem(locations=locations)
+        
+    with pytest.raises(ValidationError):
+        OptimizationProblemDraft(locations=locations)
 
 
 def test_optimization_problem_rejects_unsupported_cost_metric(valid_problem_data):
@@ -90,7 +93,7 @@ def test_optimization_problem_rejects_unsupported_cost_metric(valid_problem_data
 @pytest.mark.parametrize(
     "field, value",
     [
-        ("locations", [{"address": "123 Main St"}, {"name": "Missing source"}]),
+        ("locations", [{"name": "Ma's House", "address": "123 Main St"}, {"name": "Missing source"}]),
         ("config", {"population_size": 1}),
         ("termination_policy", {"max_generations": 0}),
         ("operators", {"crossover": [], "mutate": []}),

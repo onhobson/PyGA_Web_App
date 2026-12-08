@@ -73,6 +73,11 @@ class JobManager:
             data={"status": "preparing"}
         )
 
+        # TODO: Remove this check once addresses use external IDs
+        for i, loc in enumerate(problem.locations):
+            assert loc.id == i
+            
+
         # Add cost matrix from Routing Service if no matrix provided
         if not problem.cost_matrix:
             try:

@@ -1,5 +1,5 @@
 from app.core.exceptions import InvalidAddressError, ServiceError
-from app.models.location import Location, Coordinates
+from app.models.location import LocationDraft, Coordinates
 
 import httpx2
 import os
@@ -13,7 +13,7 @@ class GeocodingService:
 
 
     # Adds Coordinate to Location if location does not already contain a Coordinate
-    async def geocode(self, location: Location) -> None:
+    async def geocode(self, location: LocationDraft) -> None:
         '''
         Geocodes a Location's address. Updates Location with geocoded coordinates.
 

@@ -50,8 +50,8 @@ from app.services.optimization import job_manager, Job
 @pytest.fixture
 def locations():
     return [
-        Location(name="A", coordinates=Coordinates(lng=0, lat=0)),
-        Location(name="B", coordinates=Coordinates(lng=1, lat=1)),
+        Location(id=0, name="A", address="123 Main Street", coordinates=Coordinates(lng=0, lat=0)),
+        Location(id=1, name="B", address="456 Other Street", coordinates=Coordinates(lng=1, lat=1)),
     ]
 
 @pytest.fixture
