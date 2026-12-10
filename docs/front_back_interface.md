@@ -105,7 +105,7 @@ Backend publishes updates to event stream using SSE:
 ```py
 yield ServerSentEvent(
     id=1,
-    event="preparing",
+    event="status",
     data={
         "status": "preparing"
     }

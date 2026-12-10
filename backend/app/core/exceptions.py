@@ -29,8 +29,9 @@ class InvalidAddressError(AppError):
     address: str
     
     def __init__(
-        self, address: str
+        self, name: str, address: str
     ) -> None:
+        self.name = name
         self.address = address
         super().__init__(
             "The given address could not be parsed correctly",

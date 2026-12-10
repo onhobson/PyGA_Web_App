@@ -152,7 +152,8 @@ class JobManager:
         job.publish(
             event_type="completed",
             data={
-                "route": ordered_route,
+                "route": result.route,
+                "route_detailed": ordered_route,
                 "cost": result.cost,
                 "cost_metric": problem.cost_metric,
                 "generation": result.generation,

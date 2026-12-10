@@ -60,7 +60,10 @@ class GeocodingService:
 
         # An empty response signals an unrecognized address
         if not payload:
-            raise InvalidAddressError(address=response.request.url.params['q'])
+            raise InvalidAddressError(
+                name=(location.name if location.name else ""),
+                address=response.request.url.params['q']
+            )
 
         # Coerce coordinate data from JSON payload
         try:

@@ -49,6 +49,7 @@ def _format_invalid_address_response(exc: InvalidAddressError):
         "type": "invalid_address_error",
         "msg": str(exc),
         "input": {
+            "name": exc.name,
             "address": exc.address
         }
     }
