@@ -24,7 +24,7 @@ export default function App() {
                     Route Optimizer
                 </h1>
 
-                <div className="flex-row flex-1 overflow-y-auto grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="flex-row flex-1 grid grid-cols-1 gap-4 lg:overflow-y-auto lg:grid-cols-12">
                     <ProblemPanel
                         onSubmit={handleSubmit}
                         isExpanded={problemExpanded}
