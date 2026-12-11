@@ -17,10 +17,7 @@ NB_MODULE(_ga_bindings, m) {
         .def(nb::init<routing::CostMatrix, routing::RoutingConfig, std::string, std::string>(),
             "cost_matrix"_a, "config"_a, "operators_json"_a, "terminators_json"_a
         );
-        // .def("optimize", &routing::RoutingOptimizer::run,
-        //     nb::call_guard<nb::gil_scoped_release>()
-        // );
-
+        
     nb::class_<routing::RoutingResult>(m, "RoutingResult")
         .def(nb::init<>())
         .def(nb::init<routing::Route, routing::Fitness, std::size_t>())

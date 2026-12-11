@@ -1,6 +1,6 @@
 from app.core.dependencies import JobManagerDep, JobDep
 from app.models.problem import OptimizationProblemDraft
-from app.services.optimization import Job, parse_addresses
+from app.services.geocoding import parse_addresses
 
 from fastapi import APIRouter, Body, Header
 from fastapi.sse import ServerSentEvent, EventSourceResponse
