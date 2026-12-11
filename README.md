@@ -123,7 +123,7 @@ Both services must have usable OSM data for the locations submitted by users.
 ### Cloning
 
 ```powershell
-git clone <repo-url>
+git clone "https://github.com/onhobson/PyGA_Web_App"
 cd PyGA_Web_App
 ```
 
