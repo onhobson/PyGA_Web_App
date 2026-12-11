@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { API_BASE_URL, startOptimization } from "../api";
 import type { CompletedPayload, OptimizationStatus, ProgressPayload, StatusPayload } from "../types/payloads";
 import type { OptimizationEvent, OptimizationLocation } from "../types/optimization";
@@ -39,63 +39,6 @@ const initialState: OptimizationState = {
     error: null,
 };
 
-const sampleState: OptimizationState = {
-    status: "idle",
-    jobId: null,
-
-    locations: [
-        {
-            id: 0,
-            name: "Detroit Institute of Arts",
-            address: "5200 Woodward Ave, Detroit, MI 48202",
-            coordinates: {lng: -83.064416, lat: 42.359425},
-        },
-        {
-            id: 1,
-            name: "Pewabic Pottery",
-            address: "10125 E Jefferson Ave, Detroit, MI 48214",
-            coordinates: {lng: -82.981658, lat: 42.36212},
-        },
-        {
-            id: 2,
-            name: "Historic Fort Wayne",
-            address: "6325 W Jefferson Ave, Detroit, MI 48209",
-            coordinates: {lng: -83.060485, lat: 42.333726},
-        }
-    ],
-
-    route: [2, 0, 1],
-    cost: null,
-    generation: 0,
-
-    route_geo: null,
-
-    events: [
-        {
-            event: new MessageEvent(
-                "status",
-                {data: { "status": "routing"}}
-            ),
-            payload: { "status": "routing"}
-        },
-        {
-            event: new MessageEvent(
-                "progress",
-                { data: { 
-                    "route": [ 1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2 ],
-                    "cost": 2139,
-                    "generation": 10
-                }}
-            ),
-            payload: { 
-                "route": [ 1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2,1,2,3,4,3,2 ],
-                "cost": 2139,
-                "generation": 10
-            }
-        }
-    ],
-    error: null,
-};
 
 /**
  * Manages optimization job lifecycle
@@ -117,7 +60,8 @@ export default function useOptimization() {
         eventSource.current = null;
     }
 
-    const { addEvent, clearEvents } = useEventDripFeed();
+    // Event drip feed slows down rate of incoming events
+    const { addEvent, clearEvents } = useEventDripFeed(200);
 
     // Submit an optimization draft to the backend for processing.   
     // Begins SSE streaming.

@@ -94,31 +94,35 @@ export function ProblemPanel({
                         handleChange={handleOperatorChange}
                     />
 
-                    <TerminatorInput 
-                        terminatorDraft={draft.termination_policy}
-                        onChange={(changed) => {
-                            setDraft((current) => ({
-                                ...current,
-                                termination_policy: changed
-                            }))
-                        }}
-                    />
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+                        <TerminatorInput 
+                            className="col-span-3"
+                            terminatorDraft={draft.termination_policy}
+                            onChange={(changed) => {
+                                setDraft((current) => ({
+                                    ...current,
+                                    termination_policy: changed
+                                }))
+                            }}
+                        />
 
-                    <label className="flex flex-col gap-2 sm:flex-row sm:items-center" htmlFor="metric">
-                        Cost metric
-                        <select
-                            id="metric"
-                            value={draft.cost_metric}
-                            onChange={(e) => setDraft({ ...draft, cost_metric: e.target.value })}
-                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm transition focus:border-blue-500"
-                        >
-                            {costMetrics.map((metric) => (
-                                <option key={metric} value={metric} className="text-gray-900">
-                                    {metric}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                        <fieldset className="col-span-1 rounded-md border border-gray-200 px-3 py-1">
+                            <legend>Cost Metric</legend>
+
+                            <select
+                                id="metric"
+                                value={draft.cost_metric}
+                                onChange={(e) => setDraft({ ...draft, cost_metric: e.target.value })}
+                                className="col-span-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm transition focus:border-blue-500"
+                            >
+                                {costMetrics.map((metric) => (
+                                    <option key={metric} value={metric} className="text-gray-900">
+                                        {metric}
+                                    </option>
+                                ))}
+                            </select>
+                        </fieldset>
+                    </div>
 
                     <div>
                         <button 

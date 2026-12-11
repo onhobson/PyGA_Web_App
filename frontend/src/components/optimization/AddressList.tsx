@@ -2,7 +2,7 @@ import type { OptimizationLocation } from "../../types/optimization"
 
 type AddressListProps = {
     locations: OptimizationLocation[];
-    className: string;
+    className?: string;
 }
 
 /**

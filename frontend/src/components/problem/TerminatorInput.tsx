@@ -3,6 +3,7 @@ import type { TerminatorDraft } from "../../types/drafts";
 type TerminatorInputProps = {
     terminatorDraft: TerminatorDraft;
     onChange: (value: TerminatorDraft) => void;
+    className?: string;
 }
 
 /**
@@ -12,11 +13,12 @@ type TerminatorInputProps = {
  */
 export function TerminatorInput({ 
     terminatorDraft,
-    onChange 
+    onChange,
+    className
 }: TerminatorInputProps) {
     
     return (
-        <fieldset className="rounded-md border border-gray-200 px-3 py-1">
+        <fieldset className={className + " rounded-md border border-gray-200 px-3 py-1"}>
             <legend>Termination</legend>
 
             <label>

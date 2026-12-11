@@ -9,7 +9,7 @@ interface StatusInfo {
 
 type OptimizationStatusProps = {
     statusInfo: StatusInfo;
-    className: string;
+    className?: string;
 }
 
 /**

@@ -3,7 +3,7 @@ import type { OptimizationEvent } from "../../types/optimization";
 
 type EventLogProps = {
     events: OptimizationEvent[];
-    className: string;
+    className?: string;
 }
 
 const abbreviatedValueLength = 40;

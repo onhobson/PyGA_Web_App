@@ -79,16 +79,20 @@ export function LocationInput({
                                 className={inputClass}
                             />
                         </label>
-                        
-                        <button
-                            type="button"
-                            onClick={() => setLocations(
-                                locationsDraft.filter((loc) => loc.id !== location.id)
-                            )}
-                            className="rounded-md bg-red-500 p-2 text-sm font-medium text-white transition hover:bg-red-700 md:col-span-1"
-                        >
-                            Remove location
-                        </button>
+
+{/*                         
+                        <div className="flex flex-col gap-1 md:col-span-1">
+                            <div className="block"></div> */}
+                            <button
+                                type="button"
+                                onClick={() => setLocations(
+                                    locationsDraft.filter((loc) => loc.id !== location.id)
+                                )}
+                                className="mt-7 rounded-md bg-red-500 p-2 text-sm font-medium text-white transition hover:bg-red-700"
+                            >
+                                Remove location
+                            </button>
+                        {/* </div> */}
                     </fieldset>
                 ))}
             </div>
