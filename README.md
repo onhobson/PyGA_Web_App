@@ -137,8 +137,10 @@ cd backend
 
 Create and activate a virtual environment:
 
+For Windows:
+
 ```powershell
-python -m venv .venv
+py -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
@@ -152,7 +154,7 @@ source .venv/bin/activate
 Install the package and native bindings:
 
 ```bash
-pip install -e ".[test]"
+pip install -e .
 ```
 
 Create `backend/.env` and configure the external service URLs:
@@ -181,7 +183,7 @@ VITE_API_URL=http://localhost:8000
 
 ### Start the Backend
 
-From the project root:
+From the project root, with the virtual environment active:
 
 ```powershell
 cd backend
