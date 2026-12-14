@@ -80,7 +80,7 @@ server.
 ## Event Drip Feed Note
 
 
-The event drip feed is a LIFO queue that stores incoming events.
+The event drip feed is a FIFO queue that stores incoming events.
 On a set interval, it releases an event into `EventSource`s event handlers.
 
 The purpose of this is to slow down the rate of displayed events on the web page to a human-parsable level.
