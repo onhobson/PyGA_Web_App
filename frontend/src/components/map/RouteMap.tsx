@@ -23,8 +23,27 @@ type RouteMapProps = {
     route_geo: LineFeature | null;
 };
 
+const dashSequence = [
+    [0, 4, 3],
+    [0.5, 4, 2.5],
+    [1, 4, 2],
+    [1.5, 4, 1.5],
+    [2, 4, 1],
+    [2.5, 4, 0.5],
+    [3, 4, 0],
+    [0, 0.5, 3, 3.5],
+    [0, 1, 3, 3],
+    [0, 1.5, 3, 2.5],
+    [0, 2, 3, 2],
+    [0, 2.5, 3, 1.5],
+    [0, 3, 3, 1],
+    [0, 3.5, 3, 0.5],
+];
+
+
+const provisionalRouteLayerId = "provisional-route";
 const provisionalRouteLayer: LayerProps = {
-    id: "provisional-route",
+    id: provisionalRouteLayerId,
     type: "line",
     paint: {
         "line-color": "#2563eb",
@@ -33,12 +52,18 @@ const provisionalRouteLayer: LayerProps = {
     },
 };
 
+const completedRouteLayerId = "completed-route";
 const completedRouteLayer: LayerProps = {
-    id: "completed-route",
+    id: completedRouteLayerId,
     type: "line",
+    layout: {
+        "line-cap": "butt",
+        "line-join": "round"
+    },
     paint: {
         "line-color": "#2563eb",
         "line-width": 4,
+        "line-dasharray-transition": { duration: 0 }
     },
 };
 
@@ -97,6 +122,42 @@ export default function RouteMap({
         }
     }, [route_geo]);
 
+    /** Animate completed route line with marching ants effect */
+    useEffect(() => {
+        if (!completedRoute.data) {
+            return;
+        }
+
+        let frameId: number;
+        let lastStep = -1;
+        const msPerFrame = 60; // Animation speed
+
+        const animateLine = (timestamp: number) => {
+            const map = mapRef.current?.getMap();
+
+            // Only update once map is loaded and layer is mounted
+            if (map && map.getLayer(completedRouteLayerId)) {
+                const currentStep = Math.floor((timestamp / msPerFrame) % dashSequence.length);
+
+                // Only call set paint once step changes
+                if (currentStep !== lastStep) {
+                    map?.setPaintProperty(
+                        completedRouteLayerId,
+                        "line-dasharray",
+                        dashSequence[currentStep]
+                    );
+                    lastStep = currentStep;
+                }
+            }
+
+            frameId = requestAnimationFrame(animateLine);
+        };
+        
+        frameId = requestAnimationFrame(animateLine);
+
+        return () => cancelAnimationFrame(frameId);
+    }, [completedRoute.data]);
+
     /** Assigns bounds of map to fit locations */
     useEffect(() => {
         const map = mapRef.current;
@@ -143,7 +204,11 @@ export default function RouteMap({
 
                 {routeData && (
                     <Source id="route" type="geojson" data={routeData}>
-                        <Layer {...(completedRoute.data ? completedRouteLayer : provisionalRouteLayer)} />
+                        {completedRoute.data ? (
+                            <Layer key={completedRouteLayerId} {...completedRouteLayer} />
+                        ) : (
+                            <Layer key={provisionalRouteLayerId} {...provisionalRouteLayer} />
+                        )}
                     </Source>
                 )}
 
